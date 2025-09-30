@@ -1,0 +1,1448 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Secret Garden - The Love Story Unfolds</title>
+    <style>
+        body {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Georgia', serif;
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 50%, #87ceeb 100%);
+            min-height: 100vh;
+            overflow-x: hidden;
+            position: relative;
+        }
+
+        /* Animated background particles */
+        .particles {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        .particle {
+            position: absolute;
+            width: 4px;
+            height: 4px;
+            background: rgba(255, 255, 255, 0.6);
+            border-radius: 50%;
+            animation: float 6s infinite ease-in-out;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0px) rotate(0deg); opacity: 0.3; }
+            50% { transform: translateY(-20px) rotate(180deg); opacity: 1; }
+        }
+
+        /* Main container */
+        .garden-container {
+            position: relative;
+            z-index: 2;
+            padding: 20px;
+            min-height: 100vh;
+        }
+
+        /* Header with glassmorphism */
+        .header {
+            text-align: center;
+            margin-bottom: 40px;
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+        }
+
+        .title {
+            font-size: 3rem;
+            color: rgba(255, 255, 255, 0.9);
+            margin: 0;
+            text-shadow: 0 2px 10px rgba(0, 0, 0, 0.3);
+            animation: titleGlow 3s ease-in-out infinite alternate;
+        }
+
+        @keyframes titleGlow {
+            from { text-shadow: 0 2px 10px rgba(0, 0, 0, 0.3); }
+            to { text-shadow: 0 2px 20px rgba(135, 206, 235, 0.6); }
+        }
+
+        .subtitle {
+            font-size: 1.2rem;
+            color: rgba(255, 255, 255, 0.7);
+            margin: 10px 0 0 0;
+            font-style: italic;
+        }
+
+        .instructions {
+            font-size: 1rem;
+            color: rgba(255, 255, 255, 0.8);
+            margin: 15px 0 0 0;
+            padding: 15px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 10px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        /* Progress tracker */
+        .progress-tracker {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: rgba(255, 255, 255, 0.15);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            border-radius: 15px;
+            padding: 15px;
+            z-index: 10;
+            color: white;
+            font-size: 0.9rem;
+        }
+
+        /* Secret garden grid */
+        .secret-garden {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 25px;
+            margin-bottom: 40px;
+        }
+
+        /* Secret elements */
+        .secret-element {
+            background: rgba(255, 255, 255, 0.08);
+            backdrop-filter: blur(8px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 20px;
+            padding: 25px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.4s ease;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+            position: relative;
+            overflow: hidden;
+            min-height: 150px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .secret-element:hover {
+            transform: translateY(-5px) scale(1.02);
+            background: rgba(255, 255, 255, 0.15);
+            box-shadow: 0 15px 40px rgba(135, 206, 235, 0.2);
+        }
+
+        .secret-element.locked {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        .secret-element.unlocked {
+            background: rgba(255, 255, 255, 0.2);
+            border: 2px solid rgba(135, 206, 235, 0.5);
+            animation: unlock 0.8s ease;
+        }
+
+        @keyframes unlock {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+            100% { transform: scale(1); }
+        }
+
+        .secret-icon {
+            font-size: 3rem;
+            margin-bottom: 15px;
+            display: block;
+            transition: all 0.3s ease;
+        }
+
+        .secret-element:hover .secret-icon {
+            transform: scale(1.2) rotate(10deg);
+        }
+
+        .secret-title {
+            font-size: 1.1rem;
+            color: rgba(255, 255, 255, 0.9);
+            margin-bottom: 10px;
+            font-weight: bold;
+        }
+
+        .secret-content {
+            font-size: 0.95rem;
+            color: rgba(255, 255, 255, 0.8);
+            line-height: 1.6;
+            opacity: 0;
+            transform: translateY(20px);
+            transition: all 0.5s ease;
+            max-height: 0;
+            overflow: hidden;
+        }
+
+        .secret-element.revealed .secret-content {
+            opacity: 1;
+            transform: translateY(0);
+            max-height: 200px;
+            margin-top: 10px;
+        }
+
+        .lock-indicator {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            font-size: 1.2rem;
+            opacity: 0.7;
+        }
+
+        /* Story timeline */
+        .story-timeline {
+            margin: 50px 0;
+            position: relative;
+        }
+
+        .timeline-line {
+            position: absolute;
+            left: 50%;
+            top: 0;
+            bottom: 0;
+            width: 3px;
+            background: linear-gradient(to bottom, transparent, rgba(135, 206, 235, 0.5), transparent);
+            transform: translateX(-50%);
+        }
+
+        .story-moment {
+            background: rgba(255, 255, 255, 0.12);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.25);
+            border-radius: 25px;
+            padding: 30px;
+            margin: 40px 0;
+            box-shadow: 0 10px 35px rgba(0, 0, 0, 0.15);
+            opacity: 0;
+            transform: translateX(-100px);
+            transition: all 0.8s ease;
+            position: relative;
+        }
+
+        .story-moment:nth-child(even) {
+            transform: translateX(100px);
+        }
+
+        .story-moment.visible {
+            opacity: 1;
+            transform: translateX(0);
+        }
+
+        .story-text {
+            font-size: 1.3rem;
+            color: rgba(255, 255, 255, 0.9);
+            line-height: 1.8;
+            text-align: center;
+            margin: 0;
+            font-style: italic;
+        }
+
+        /* Interactive joke section */
+        .joke-section {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(15px);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            border-radius: 25px;
+            padding: 40px;
+            margin: 40px 0;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.4s ease;
+            position: relative;
+            overflow: hidden;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.1), inset 0 1px 0 rgba(255, 255, 255, 0.3);
+        }
+
+        .joke-section::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+            transition: left 0.6s ease;
+        }
+
+        .joke-section:hover {
+            background: rgba(255, 255, 255, 0.2);
+            transform: scale(1.02) translateY(-5px);
+            box-shadow: 0 25px 50px rgba(135, 206, 235, 0.2), inset 0 1px 0 rgba(255, 255, 255, 0.4);
+        }
+
+        .joke-section:hover::before {
+            left: 100%;
+        }
+
+        .joke-text {
+            font-size: 1.4rem;
+            color: rgba(255, 255, 255, 0.9);
+            margin: 0;
+            line-height: 1.6;
+        }
+
+        .joke-punchline {
+            font-size: 1.6rem;
+            color: rgba(255, 255, 255, 1);
+            margin: 20px 0 0 0;
+            opacity: 0;
+            transform: scale(0);
+            transition: all 0.6s ease;
+            background: linear-gradient(45deg, #87ceeb, #ffffff, #87ceeb);
+            background-size: 200% 200%;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            animation: shimmer 3s ease-in-out infinite;
+        }
+
+        .joke-reaction {
+            font-size: 1.2rem;
+            color: rgba(255, 255, 255, 0.9);
+            margin: 15px 0 0 0;
+            opacity: 0;
+            transform: translateY(20px);
+            transition: all 0.8s ease 0.3s;
+            font-style: italic;
+            text-shadow: 0 2px 10px rgba(135, 206, 235, 0.3);
+        }
+
+        @keyframes shimmer {
+            0%, 100% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+        }
+
+        .joke-section.revealed .joke-punchline {
+            opacity: 1;
+            transform: scale(1);
+        }
+
+        .joke-section.revealed .joke-reaction {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* Floating hearts and emojis */
+        .floating-elements {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 3;
+        }
+
+        .floating-emoji {
+            position: absolute;
+            font-size: 1.5rem;
+            animation: floatUp 5s linear infinite;
+        }
+
+        @keyframes floatUp {
+            0% {
+                transform: translateY(100vh) rotate(0deg);
+                opacity: 0;
+            }
+            10% {
+                opacity: 1;
+            }
+            90% {
+                opacity: 1;
+            }
+            100% {
+                transform: translateY(-100px) rotate(360deg);
+                opacity: 0;
+            }
+        }
+
+        /* Celebration effects */
+        .celebration {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-size: 4rem;
+            z-index: 20;
+            pointer-events: none;
+            opacity: 0;
+            animation: celebrate 2s ease;
+        }
+
+        @keyframes celebrate {
+            0% { opacity: 0; transform: translate(-50%, -50%) scale(0); }
+            50% { opacity: 1; transform: translate(-50%, -50%) scale(1.2); }
+            100% { opacity: 0; transform: translate(-50%, -50%) scale(1); }
+        }
+
+        /* Final love message */
+        .final-love-message {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, rgba(30, 60, 114, 0.95), rgba(42, 82, 152, 0.95), rgba(135, 206, 235, 0.95));
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 100;
+            opacity: 0;
+            pointer-events: none;
+            backdrop-filter: blur(25px);
+            border: 2px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .final-love-message.show {
+            opacity: 1;
+            animation: fadeInLove 2s ease-in-out;
+        }
+
+        .love-text {
+            font-size: 4rem;
+            color: rgba(255, 255, 255, 0.95);
+            text-align: center;
+            margin: 20px;
+            text-shadow: 0 6px 30px rgba(0, 0, 0, 0.4), 0 0 40px rgba(135, 206, 235, 0.6);
+            animation: heartbeat 2s ease-in-out infinite;
+            font-family: 'Playfair Display', 'Times New Roman', serif;
+            font-weight: 300;
+            letter-spacing: 2px;
+            background: linear-gradient(45deg, #ffffff, #87ceeb, #ffffff);
+            background-size: 200% 200%;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            animation: luxuryShimmer 3s ease-in-out infinite, heartbeat 2s ease-in-out infinite;
+        }
+
+        @keyframes luxuryShimmer {
+            0%, 100% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+        }
+
+        .flower-animation {
+            position: absolute;
+            font-size: 2rem;
+            animation: floatFlower 8s linear infinite;
+        }
+
+        @keyframes fadeInLove {
+            0% { opacity: 0; transform: scale(0.8); }
+            100% { opacity: 1; transform: scale(1); }
+        }
+
+        @keyframes heartbeat {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+
+        @keyframes floatFlower {
+            0% {
+                transform: translateY(100vh) rotate(0deg);
+                opacity: 0;
+            }
+            10% {
+                opacity: 1;
+            }
+            90% {
+                opacity: 1;
+            }
+            100% {
+                transform: translateY(-100px) rotate(360deg);
+                opacity: 0;
+            }
+        }
+
+        /* Responsive design */
+        @media (max-width: 768px) {
+            .title {
+                font-size: 2rem;
+            }
+            
+            .secret-garden {
+                grid-template-columns: 1fr;
+                gap: 20px;
+            }
+            
+            .story-moment {
+                transform: translateY(50px);
+            }
+            
+            .story-moment:nth-child(even) {
+                transform: translateY(50px);
+            }
+            
+            .timeline-line {
+                display: none;
+            }
+            
+            .progress-tracker {
+                position: relative;
+                top: auto;
+                right: auto;
+                margin-bottom: 20px;
+            }
+        }
+
+        /* Audio controls */
+        .audio-controls {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            z-index: 10;
+        }
+
+        .audio-btn {
+            background: rgba(255, 255, 255, 0.2);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            border-radius: 50%;
+            width: 60px;
+            height: 60px;
+            color: white;
+            font-size: 1.5rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .audio-btn:hover {
+            background: rgba(255, 255, 255, 0.3);
+            transform: scale(1.1);
+        }
+
+        /* Daily Garden Styles */
+        .daily-garden-section {
+            background: rgba(255, 255, 255, 0.08);
+            backdrop-filter: blur(15px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 30px;
+            padding: 40px;
+            margin: 50px 0;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+        }
+
+        .garden-header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .garden-title {
+            font-size: 2.5rem;
+            color: rgba(255, 255, 255, 0.9);
+            margin: 0 0 15px 0;
+            text-shadow: 0 2px 15px rgba(135, 206, 235, 0.5);
+        }
+
+        .garden-subtitle {
+            font-size: 1.1rem;
+            color: rgba(255, 255, 255, 0.8);
+            margin: 0 0 20px 0;
+            font-style: italic;
+        }
+
+        .garden-stats {
+            display: flex;
+            justify-content: center;
+            gap: 30px;
+            font-size: 1rem;
+            color: rgba(255, 255, 255, 0.9);
+        }
+
+        .garden-ground {
+            position: relative;
+            min-height: 400px;
+            background: linear-gradient(to bottom, 
+                rgba(135, 206, 235, 0.3) 0%, 
+                rgba(144, 238, 144, 0.3) 40%, 
+                rgba(34, 139, 34, 0.4) 100%);
+            border-radius: 20px;
+            overflow: hidden;
+            border: 2px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .garden-sky {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 60%;
+            background: linear-gradient(to bottom, 
+                rgba(135, 206, 235, 0.2) 0%, 
+                rgba(255, 255, 255, 0.1) 100%);
+        }
+
+        .daily-plant-area {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            z-index: 5;
+        }
+
+        .plant-pot {
+            position: relative;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .plant-pot:hover {
+            transform: scale(1.05);
+        }
+
+        .pot-base {
+            width: 80px;
+            height: 60px;
+            background: linear-gradient(to bottom, #8B4513, #654321);
+            border-radius: 0 0 40px 40px;
+            border: 3px solid #5D4037;
+            position: relative;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+        }
+
+        .pot-base::before {
+            content: '';
+            position: absolute;
+            top: -5px;
+            left: -5px;
+            right: -5px;
+            height: 10px;
+            background: linear-gradient(to bottom, #A0522D, #8B4513);
+            border-radius: 10px;
+            border: 2px solid #5D4037;
+        }
+
+        .plant-content {
+            position: absolute;
+            top: -20px;
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: 2rem;
+            transition: all 0.5s ease;
+        }
+
+        .seed {
+            animation: seedPulse 2s ease-in-out infinite;
+        }
+
+        @keyframes seedPulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+        }
+
+        .click-indicator {
+            position: absolute;
+            top: -40px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(255, 255, 255, 0.9);
+            color: #333;
+            padding: 5px 10px;
+            border-radius: 15px;
+            font-size: 0.8rem;
+            white-space: nowrap;
+            opacity: 0;
+            animation: bounce 2s ease-in-out infinite;
+        }
+
+        .plant-pot:hover .click-indicator {
+            opacity: 1;
+        }
+
+        @keyframes bounce {
+            0%, 100% { transform: translateX(-50%) translateY(0); }
+            50% { transform: translateX(-50%) translateY(-5px); }
+        }
+
+        .flower-garden {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            height: 40%;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: flex-end;
+            justify-content: center;
+            gap: 15px;
+            padding: 20px;
+        }
+
+        .garden-soil {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            height: 30px;
+            background: linear-gradient(to bottom, rgba(139, 69, 19, 0.6), rgba(101, 67, 33, 0.8));
+            border-radius: 0 0 20px 20px;
+        }
+
+        .grown-flower {
+            font-size: 2.5rem;
+            animation: flowerGrow 1s ease-out, flowerSway 3s ease-in-out infinite;
+            cursor: pointer;
+            transition: transform 0.3s ease;
+            z-index: 3;
+            position: relative;
+        }
+
+        .grown-flower:hover {
+            transform: scale(1.2);
+        }
+
+        @keyframes flowerGrow {
+            0% { transform: scale(0) translateY(20px); opacity: 0; }
+            100% { transform: scale(1) translateY(0); opacity: 1; }
+        }
+
+        @keyframes flowerSway {
+            0%, 100% { transform: rotate(-2deg); }
+            50% { transform: rotate(2deg); }
+        }
+
+        .love-quote-display {
+            position: absolute;
+            top: 20px;
+            left: 20px;
+            right: 20px;
+            background: rgba(255, 255, 255, 0.15);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            border-radius: 15px;
+            padding: 20px;
+            opacity: 0;
+            transform: translateY(-20px);
+            transition: all 0.5s ease;
+            z-index: 10;
+        }
+
+        .love-quote-display.show {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .quote-content {
+            font-size: 1.2rem;
+            color: rgba(255, 255, 255, 0.95);
+            text-align: center;
+            font-style: italic;
+            line-height: 1.6;
+            text-shadow: 0 2px 10px rgba(0, 0, 0, 0.3);
+        }
+
+        /* Plant growth stages */
+        .stage-sprout { font-size: 1.5rem; }
+        .stage-small { font-size: 2rem; }
+        .stage-medium { font-size: 2.5rem; }
+        .stage-large { font-size: 3rem; }
+        .stage-flower { font-size: 3.5rem; animation: flowerBloom 1s ease-out; }
+
+        @keyframes flowerBloom {
+            0% { transform: scale(0.5) rotate(-180deg); }
+            100% { transform: scale(1) rotate(0deg); }
+        }
+    </style>
+</head>
+<body>
+    <!-- Floating particles -->
+    <div class="particles" id="particles"></div>
+
+    <!-- Floating elements -->
+    <div class="floating-elements" id="floatingElements"></div>
+
+    <!-- Final love message overlay -->
+    <div class="final-love-message" id="finalLoveMessage">
+        <div class="love-text">💖 I Love You Forever, Wifey 💖</div>
+        <div class="love-text" style="font-size: 2rem; margin-top: 30px;">✨ Our Story is Complete ✨</div>
+    </div>
+
+    <!-- Audio controls -->
+    <div class="audio-controls">
+        <button class="audio-btn" id="audioBtn" onclick="toggleAudio()">🎵</button>
+    </div>
+
+    <!-- Progress tracker -->
+    <div class="progress-tracker">
+        <div>Secrets Found: <span id="secretCount">0</span>/12</div>
+        <div>Story Progress: <span id="storyProgress">0</span>%</div>
+    </div>
+
+    <!-- Main container -->
+    <div class="garden-container">
+        <!-- Header -->
+        <div class="header">
+            <h1 class="title">The Secret Garden</h1>
+            <p class="subtitle">Where Love Stories Hide in Plain Sight</p>
+            <div class="instructions">
+                🔍 Click on mysterious elements to unlock their secrets<br>
+                💫 Some secrets can only be unlocked after finding others<br>
+                💝 Discover the complete love story piece by piece
+            </div>
+        </div>
+
+        <!-- Interactive romantic quote starter -->
+        <div class="joke-section" onclick="revealJoke(this)">
+            <p class="joke-text">💝 "Their love story began with words as old as time itself... Click to unveil the sacred vow"</p>
+            <p class="joke-punchline">✨ "Mine heart doth beat for thee alone, fair maiden, as the stars do shine eternal in the heavens above, so shall my love for thee endure through all the ages of this world."</p>
+            <p class="joke-reaction">💕 And with those ancient words, two souls found their forever home in each other's hearts.</p>
+        </div>
+
+        <!-- Secret garden elements -->
+        <div class="secret-garden">
+            <!-- First meeting -->
+            <div class="secret-element" data-secret="1" onclick="unlockSecret(this)">
+                <span class="secret-icon">😄</span>
+                <div class="lock-indicator">🔓</div>
+                <h3 class="secret-title">The First Laugh</h3>
+                <p class="secret-content">A playful, silly moment that made them laugh until their stomachs hurt. It was lighthearted, nothing serious, just teasing and banter that would change everything.</p>
+            </div>
+
+            <!-- Girl's obsession -->
+            <div class="secret-element locked" data-secret="2" data-requires="1" onclick="unlockSecret(this)">
+                <span class="secret-icon">💭</span>
+                <div class="lock-indicator">🔒</div>
+                <h3 class="secret-title">Thoughts at All Hours</h3>
+                <p class="secret-content">The girl became obsessed with him, thinking about him at all hours, smiling at the mere memory of his voice. Every moment apart felt like an eternity.</p>
+            </div>
+
+            <!-- Boy's confusion -->
+            <div class="secret-element locked" data-secret="3" data-requires="2" onclick="unlockSecret(this)">
+                <span class="secret-icon">🤔</span>
+                <div class="lock-indicator">🔒</div>
+                <h3 class="secret-title">The Flutter</h3>
+                <p class="secret-content">The boy didn't understand it at first, but every time he saw her, something warm stirred in his chest, a flutter he couldn't name or explain.</p>
+            </div>
+
+            <!-- Boy's tears of joy -->
+            <div class="secret-element locked" data-secret="4" data-requires="3" onclick="unlockSecret(this)">
+                <span class="secret-icon">😭</span>
+                <div class="lock-indicator">🔒</div>
+                <h3 class="secret-title">Happy Tears</h3>
+                <p class="secret-content">Sometimes, alone, he would cry in happiness, feeling a love too big for words. The emotion overwhelmed him in the most beautiful way.</p>
+            </div>
+
+            <!-- Shared moments -->
+            <div class="secret-element locked" data-secret="5" data-requires="4" onclick="unlockSecret(this)">
+                <span class="secret-icon">🗣️</span>
+                <div class="lock-indicator">🔒</div>
+                <h3 class="secret-title">Laughter & Arguments</h3>
+                <p class="secret-content">They laughed, argued, teased, and supported each other. Every emotion shared brought them closer, creating an unbreakable bond.</p>
+            </div>
+
+            <!-- Growing connection -->
+            <div class="secret-element locked" data-secret="6" data-requires="5" onclick="unlockSecret(this)">
+                <span class="secret-icon">🤝</span>
+                <div class="lock-indicator">🔒</div>
+                <h3 class="secret-title">Every Shared Secret</h3>
+                <p class="secret-content">Every shared secret, every glance, every small gesture tied their hearts tighter. Trust became the foundation of something extraordinary.</p>
+            </div>
+
+            <!-- Inseparable souls -->
+            <div class="secret-element locked" data-secret="7" data-requires="6" onclick="unlockSecret(this)">
+                <span class="secret-icon">👫</span>
+                <div class="lock-indicator">🔒</div>
+                <h3 class="secret-title">Souls Entwined</h3>
+                <p class="secret-content">They became inseparable, not just as friends, but as souls entwined, living in a world that only made sense when they were together.</p>
+            </div>
+
+            <!-- Imperfect love -->
+            <div class="secret-element locked" data-secret="8" data-requires="7" onclick="unlockSecret(this)">
+                <span class="secret-icon">💔</span>
+                <div class="lock-indicator">🔒</div>
+                <h3 class="secret-title">Beautifully Messy</h3>
+                <p class="secret-content">Their love wasn't perfect—it was messy, obsessive, joyful, tearful—but it was real. The imperfections made it more beautiful.</p>
+            </div>
+
+            <!-- Forever love -->
+            <div class="secret-element locked" data-secret="9" data-requires="8" onclick="unlockSecret(this)">
+                <span class="secret-icon">♾️</span>
+                <div class="lock-indicator">🔒</div>
+                <h3 class="secret-title">Forever & Utterly Theirs</h3>
+                <p class="secret-content">It was forever, and utterly theirs. A love that belonged to no one else, unique and irreplaceable in every way.</p>
+            </div>
+
+            <!-- Recognition -->
+            <div class="secret-element locked" data-secret="10" data-requires="9" onclick="unlockSecret(this)">
+                <span class="secret-icon">👀</span>
+                <div class="lock-indicator">🔒</div>
+                <h3 class="secret-title">Hearts Recognize</h3>
+                <p class="secret-content">Even now, whenever they meet, their hearts recognize each other instantly, like coming home after a long journey.</p>
+            </div>
+
+            <!-- Silent echo -->
+            <div class="secret-element locked" data-secret="11" data-requires="10" onclick="unlockSecret(this)">
+                <span class="secret-icon">🔄</span>
+                <div class="lock-indicator">🔒</div>
+                <h3 class="secret-title">Silent Echo</h3>
+                <p class="secret-content">A silent echo of that first joke that became everything. The memory that started it all continues to resonate through their love.</p>
+            </div>
+
+            <!-- The ending -->
+            <div class="secret-element locked" data-secret="12" data-requires="11" onclick="unlockSecret(this)">
+                <span class="secret-icon">💖</span>
+                <div class="lock-indicator">🔒</div>
+                <h3 class="secret-title">The Love That Remains</h3>
+                <p class="secret-content">And so their story continues, written in laughter, tears, and endless devotion. A joke that became a lifetime of love.</p>
+            </div>
+        </div>
+
+        <!-- Story timeline (appears as secrets are unlocked) -->
+        <div class="story-timeline" id="storyTimeline">
+            <div class="timeline-line"></div>
+            
+            <div class="story-moment">
+                <p class="story-text">"In the beginning, there was laughter..."</p>
+            </div>
+
+            <div class="story-moment">
+                <p class="story-text">"Two hearts began to dance to the same rhythm..."</p>
+            </div>
+
+            <div class="story-moment">
+                <p class="story-text">"What started as play became the most serious thing in their lives..."</p>
+            </div>
+
+            <div class="story-moment">
+                <p class="story-text">"And they lived happily, messily, perfectly imperfect ever after..."</p>
+            </div>
+        </div>
+
+        <!-- Daily Love Garden -->
+        <div class="daily-garden-section">
+            <div class="garden-header">
+                <h2 class="garden-title">🌸 Your Daily Love Garden 🌸</h2>
+                <p class="garden-subtitle">Click 5 times on today's seed to grow your daily flower and receive a love quote!</p>
+                <div class="garden-stats">
+                    <span>Today's Clicks: <span id="todayClicks">0</span>/5</span>
+                    <span>Garden Flowers: <span id="totalFlowers">0</span></span>
+                </div>
+            </div>
+            
+            <div class="garden-ground">
+                <!-- Sky background -->
+                <div class="garden-sky"></div>
+                
+                <!-- Daily seed/plant area -->
+                <div class="daily-plant-area">
+                    <div class="plant-pot" id="dailyPlant" onclick="clickPlant()">
+                        <div class="pot-base"></div>
+                        <div class="plant-content" id="plantContent">
+                            <div class="seed">🌱</div>
+                        </div>
+                        <div class="click-indicator" id="clickIndicator">Click me!</div>
+                    </div>
+                </div>
+
+                <!-- Garden bed for grown flowers -->
+                <div class="flower-garden" id="flowerGarden">
+                    <div class="garden-soil"></div>
+                </div>
+
+                <!-- Love quote display -->
+                <div class="love-quote-display" id="loveQuoteDisplay">
+                    <div class="quote-content" id="quoteContent"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let unlockedSecrets = new Set();
+        let totalSecrets = 12;
+        
+        // Garden variables
+        let todayClicks = 0;
+        let totalFlowers = 0;
+        let currentPlantStage = 0;
+        let dailyQuoteShown = false;
+        
+        const plantStages = ['🌱', '🌿', '🌾', '🌸', '🌺'];
+        const flowerTypes = ['🌸', '🌺', '🌻', '🌷', '🌹', '💐', '🏵️', '🌼', '🌵', '🌴'];
+        const loveQuotes = [
+            "💖 I love you more than words can express, my beautiful wifey",
+            "✨ Every day with you feels like a fairy tale come true",
+            "🌹 You are my sunshine, my moonlight, and all my stars",
+            "💕 In your arms, I have found my forever home",
+            "🦋 You make my heart flutter like butterflies in spring",
+            "🌟 My love for you grows stronger with each passing day",
+            "💝 You are the most precious gift life has given me",
+            "🌈 With you, every moment is painted in beautiful colors",
+            "💫 You are my dream come true, my perfect wifey",
+            "🌸 Like flowers in our garden, our love blooms eternal"
+        ];
+
+        // Load saved progress
+        function loadProgress() {
+            const saved = localStorage.getItem('secretGardenProgress');
+            if (saved) {
+                const progress = JSON.parse(saved);
+                unlockedSecrets = new Set(progress.unlockedSecrets);
+                updateProgress();
+                
+                // Restore unlocked states
+                unlockedSecrets.forEach(secretId => {
+                    const element = document.querySelector(`[data-secret="${secretId}"]`);
+                    if (element) {
+                        element.classList.remove('locked');
+                        element.classList.add('unlocked', 'revealed');
+                    }
+                });
+
+                // Unlock next available secrets
+                for (let i = 1; i <= totalSecrets; i++) {
+                    const element = document.querySelector(`[data-secret="${i}"]`);
+                    const requires = element?.dataset.requires;
+                    if (element && (!requires || unlockedSecrets.has(parseInt(requires)))) {
+                        element.classList.remove('locked');
+                    }
+                }
+            }
+            
+            // Load garden progress
+            loadGardenProgress();
+        }
+
+        // Save progress
+        function saveProgress() {
+            const progress = {
+                unlockedSecrets: Array.from(unlockedSecrets)
+            };
+            localStorage.setItem('secretGardenProgress', JSON.stringify(progress));
+            saveGardenProgress();
+        }
+        
+        // Load garden progress
+        function loadGardenProgress() {
+            const today = new Date().toDateString();
+            const gardenData = localStorage.getItem('loveGardenData');
+            
+            if (gardenData) {
+                const data = JSON.parse(gardenData);
+                totalFlowers = data.totalFlowers || 0;
+                
+                // Check if it's a new day
+                if (data.lastDate !== today) {
+                    // Reset daily progress for new day
+                    todayClicks = 0;
+                    currentPlantStage = 0;
+                    dailyQuoteShown = false;
+                } else {
+                    // Load today's progress
+                    todayClicks = data.todayClicks || 0;
+                    currentPlantStage = data.currentPlantStage || 0;
+                    dailyQuoteShown = data.dailyQuoteShown || false;
+                }
+                
+                // Restore grown flowers
+                if (data.grownFlowers) {
+                    data.grownFlowers.forEach(flower => {
+                        addFlowerToGarden(flower);
+                    });
+                }
+            }
+            
+            updateGardenDisplay();
+        }
+        
+        // Save garden progress
+        function saveGardenProgress() {
+            const today = new Date().toDateString();
+            const grownFlowers = Array.from(document.querySelectorAll('.grown-flower')).map(f => f.textContent);
+            
+            const gardenData = {
+                lastDate: today,
+                todayClicks: todayClicks,
+                currentPlantStage: currentPlantStage,
+                dailyQuoteShown: dailyQuoteShown,
+                totalFlowers: totalFlowers,
+                grownFlowers: grownFlowers
+            };
+            
+            localStorage.setItem('loveGardenData', JSON.stringify(gardenData));
+        }
+
+        // Create floating particles
+        function createParticles() {
+            const particlesContainer = document.getElementById('particles');
+            for (let i = 0; i < 50; i++) {
+                const particle = document.createElement('div');
+                particle.className = 'particle';
+                particle.style.left = Math.random() * 100 + '%';
+                particle.style.animationDelay = Math.random() * 6 + 's';
+                particle.style.animationDuration = (Math.random() * 3 + 3) + 's';
+                particlesContainer.appendChild(particle);
+            }
+        }
+
+        // Create floating emojis
+        function createFloatingEmoji(emoji) {
+            const container = document.getElementById('floatingElements');
+            const element = document.createElement('div');
+            element.className = 'floating-emoji';
+            element.innerHTML = emoji;
+            element.style.left = Math.random() * 100 + '%';
+            element.style.animationDuration = (Math.random() * 2 + 4) + 's';
+            container.appendChild(element);
+
+            setTimeout(() => {
+                element.remove();
+            }, 6000);
+        }
+
+        // Create floating flowers
+        function createFloatingFlower() {
+            const container = document.getElementById('finalLoveMessage');
+            const flowers = ['🌸', '🌺', '🌻', '🌷', '🌹', '💐', '🏵️', '🌼'];
+            const flower = document.createElement('div');
+            flower.className = 'flower-animation';
+            flower.innerHTML = flowers[Math.floor(Math.random() * flowers.length)];
+            flower.style.left = Math.random() * 100 + '%';
+            flower.style.animationDuration = (Math.random() * 3 + 6) + 's';
+            container.appendChild(flower);
+
+            setTimeout(() => {
+                flower.remove();
+            }, 9000);
+        }
+
+        // Show final love message
+        function showFinalLoveMessage() {
+            const finalMessage = document.getElementById('finalLoveMessage');
+            finalMessage.classList.add('show');
+
+            // Create flower rain
+            for (let i = 0; i < 20; i++) {
+                setTimeout(() => {
+                    createFloatingFlower();
+                }, i * 200);
+            }
+
+            // Continue flower rain during display
+            const flowerInterval = setInterval(() => {
+                createFloatingFlower();
+            }, 300);
+
+            // Hide after 10 seconds
+            setTimeout(() => {
+                finalMessage.classList.remove('show');
+                clearInterval(flowerInterval);
+            }, 10000);
+        }
+
+        // Show celebration effect
+        function showCelebration(emoji) {
+            const celebration = document.createElement('div');
+            celebration.className = 'celebration';
+            celebration.innerHTML = emoji;
+            document.body.appendChild(celebration);
+
+            setTimeout(() => {
+                celebration.remove();
+            }, 2000);
+        }
+
+        // Reveal joke
+        function revealJoke(element) {
+            element.classList.add('revealed');
+            createFloatingEmoji('😂');
+            createFloatingEmoji('🤣');
+            createFloatingEmoji('😄');
+        }
+
+        // Unlock secret
+        function unlockSecret(element) {
+            const secretId = parseInt(element.dataset.secret);
+            const requires = element.dataset.requires;
+
+            // Check if requirements are met
+            if (requires && !unlockedSecrets.has(parseInt(requires))) {
+                showCelebration('🔒');
+                element.style.animation = 'shake 0.5s ease';
+                setTimeout(() => element.style.animation = '', 500);
+                return;
+            }
+
+            // Check if already unlocked
+            if (unlockedSecrets.has(secretId)) {
+                return;
+            }
+
+            // Unlock the secret
+            unlockedSecrets.add(secretId);
+            element.classList.remove('locked');
+            element.classList.add('unlocked', 'revealed');
+
+            // Update progress
+            updateProgress();
+            saveProgress();
+
+            // Create celebration effects
+            const emojis = ['💖', '✨', '💫', '🌟', '💝', '🦋', '🌸', '💕'];
+            const randomEmoji = emojis[Math.floor(Math.random() * emojis.length)];
+            showCelebration(randomEmoji);
+            
+            for (let i = 0; i < 3; i++) {
+                setTimeout(() => {
+                    createFloatingEmoji(randomEmoji);
+                }, i * 200);
+            }
+
+            // Unlock next secret if requirements are met
+            setTimeout(() => {
+                const nextSecret = document.querySelector(`[data-secret="${secretId + 1}"]`);
+                if (nextSecret) {
+                    nextSecret.classList.remove('locked');
+                }
+            }, 500);
+
+            // Show story moments as secrets are unlocked
+            if (secretId % 3 === 0) {
+                showStoryMoment(Math.floor(secretId / 3) - 1);
+            }
+
+            // Special celebration for completing all secrets
+            if (unlockedSecrets.size === totalSecrets) {
+                setTimeout(() => {
+                    showCelebration('🎉');
+                    for (let i = 0; i < 10; i++) {
+                        setTimeout(() => {
+                            createFloatingEmoji(['💖', '🎉', '✨', '🌟'][Math.floor(Math.random() * 4)]);
+                        }, i * 100);
+                    }
+                    
+                    // Show final love message after celebration
+                    setTimeout(() => {
+                        showFinalLoveMessage();
+                    }, 2000);
+                }, 1000);
+            }
+        }
+
+        // Update progress tracker
+        function updateProgress() {
+            document.getElementById('secretCount').textContent = unlockedSecrets.size;
+            const progress = Math.round((unlockedSecrets.size / totalSecrets) * 100);
+            document.getElementById('storyProgress').textContent = progress;
+        }
+
+        // Show story moments
+        function showStoryMoment(index) {
+            const moments = document.querySelectorAll('.story-moment');
+            if (moments[index]) {
+                setTimeout(() => {
+                    moments[index].classList.add('visible');
+                }, 500);
+            }
+        }
+
+        // Plant clicking functionality
+        function clickPlant() {
+            if (todayClicks >= 5) {
+                return; // Already completed today
+            }
+            
+            todayClicks++;
+            currentPlantStage = Math.min(todayClicks, 4);
+            
+            // Update plant appearance
+            const plantContent = document.getElementById('plantContent');
+            plantContent.innerHTML = `<div class="seed stage-${getStageClass()}">${plantStages[currentPlantStage]}</div>`;
+            
+            // Create celebration effect
+            createFloatingEmoji('✨');
+            showCelebration('💖');
+            
+            // Update display
+            updateGardenDisplay();
+            
+            // If plant is fully grown (5 clicks), show quote and move to garden
+            if (todayClicks === 5) {
+                setTimeout(() => {
+                    showDailyQuote();
+                    moveFlowerToGarden();
+                }, 1000);
+            }
+            
+            saveGardenProgress();
+        }
+        
+        function getStageClass() {
+            const stages = ['sprout', 'small', 'medium', 'large', 'flower'];
+            return stages[currentPlantStage] || 'sprout';
+        }
+        
+        function showDailyQuote() {
+            if (dailyQuoteShown) return;
+            
+            const quoteDisplay = document.getElementById('loveQuoteDisplay');
+            const quoteContent = document.getElementById('quoteContent');
+            
+            const randomQuote = loveQuotes[Math.floor(Math.random() * loveQuotes.length)];
+            quoteContent.textContent = randomQuote;
+            
+            quoteDisplay.classList.add('show');
+            dailyQuoteShown = true;
+            
+            // Hide quote after 5 seconds
+            setTimeout(() => {
+                quoteDisplay.classList.remove('show');
+            }, 5000);
+        }
+        
+        function moveFlowerToGarden() {
+            const finalFlower = flowerTypes[Math.floor(Math.random() * flowerTypes.length)];
+            
+            setTimeout(() => {
+                addFlowerToGarden(finalFlower);
+                totalFlowers++;
+                
+                // Reset plant for next day
+                const plantContent = document.getElementById('plantContent');
+                plantContent.innerHTML = '<div class="seed">🌱</div>';
+                
+                updateGardenDisplay();
+                saveGardenProgress();
+            }, 2000);
+        }
+        
+        function addFlowerToGarden(flowerEmoji) {
+            const flowerGarden = document.getElementById('flowerGarden');
+            const flower = document.createElement('div');
+            flower.className = 'grown-flower';
+            flower.textContent = flowerEmoji;
+            flower.onclick = () => clickGrownFlower(flower);
+            
+            flowerGarden.appendChild(flower);
+        }
+        
+        function clickGrownFlower(flowerElement) {
+            // Show a random love quote when clicking grown flowers
+            const quoteDisplay = document.getElementById('loveQuoteDisplay');
+            const quoteContent = document.getElementById('quoteContent');
+            
+            const randomQuote = loveQuotes[Math.floor(Math.random() * loveQuotes.length)];
+            quoteContent.textContent = randomQuote;
+            
+            quoteDisplay.classList.add('show');
+            
+            // Create celebration
+            createFloatingEmoji(flowerElement.textContent);
+            showCelebration('💕');
+            
+            setTimeout(() => {
+                quoteDisplay.classList.remove('show');
+            }, 3000);
+        }
+        
+        function updateGardenDisplay() {
+            document.getElementById('todayClicks').textContent = todayClicks;
+            document.getElementById('totalFlowers').textContent = totalFlowers;
+            
+            // Update click indicator
+            const clickIndicator = document.getElementById('clickIndicator');
+            if (todayClicks >= 5) {
+                clickIndicator.textContent = 'Completed for today!';
+                clickIndicator.style.background = 'rgba(144, 238, 144, 0.9)';
+            } else {
+                clickIndicator.textContent = `Click me! (${todayClicks}/5)`;
+            }
+        }
+
+        // Audio functionality
+        let audioPlaying = false;
+        function toggleAudio() {
+            const btn = document.getElementById('audioBtn');
+            audioPlaying = !audioPlaying;
+            btn.innerHTML = audioPlaying ? '🔊' : '🎵';
+            btn.style.background = audioPlaying ? 'rgba(135, 206, 235, 0.4)' : 'rgba(255, 255, 255, 0.2)';
+            
+            if (audioPlaying) {
+                btn.style.animation = 'pulse 2s infinite';
+            } else {
+                btn.style.animation = 'none';
+            }
+        }
+
+        // Add shake animation
+        const style = document.createElement('style');
+        style.textContent = `
+            @keyframes shake {
+                0%, 100% { transform: translateX(0); }
+                25% { transform: translateX(-5px); }
+                75% { transform: translateX(5px); }
+            }
+            @keyframes pulse {
+                0%, 100% { transform: scale(1); }
+                50% { transform: scale(1.1); }
+            }
+        `;
+        document.head.appendChild(style);
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', function() {
+            createParticles();
+            
+            // Load saved progress first
+            loadProgress();
+            
+            // Create periodic floating emojis
+            setInterval(() => {
+                const emojis = ['💙', '💫', '✨', '🌟', '💝'];
+                createFloatingEmoji(emojis[Math.floor(Math.random() * emojis.length)]);
+            }, 3000);
+
+            // Initialize first secret as unlocked if no progress saved
+            if (unlockedSecrets.size === 0) {
+                const firstSecret = document.querySelector('[data-secret="1"]');
+                if (firstSecret) {
+                    firstSecret.classList.remove('locked');
+                }
+            }
+
+            // Add entrance animations
+            const elements = document.querySelectorAll('.secret-element');
+            elements.forEach((element, index) => {
+                element.style.opacity = '0';
+                element.style.transform = 'translateY(50px)';
+                setTimeout(() => {
+                    element.style.transition = 'all 0.6s ease';
+                    element.style.opacity = '1';
+                    element.style.transform = 'translateY(0)';
+                }, index * 100);
+            });
+
+            // Show final message if already completed
+            if (unlockedSecrets.size === totalSecrets) {
+                setTimeout(() => {
+                    showFinalLoveMessage();
+                }, 2000);
+            }
+        });
+
+        // Add random floating emojis on clicks
+        document.addEventListener('click', function(e) {
+            if (Math.random() > 0.8) {
+                const emojis = ['💖', '✨', '💫', '🌟'];
+                createFloatingEmoji(emojis[Math.floor(Math.random() * emojis.length)]);
+            }
+        });
+    </script>
+<script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'98761a57807a7e61',t:'MTc1OTI2MDI5Mi4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
