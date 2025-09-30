@@ -761,6 +761,26 @@
     </style>
 </head>
 <body>
+    <!-- Background music -->
+    <audio id="bg-music" src="lovestory.mp4" loop autoplay style="display:none;"></audio>
+    <script>
+        // Try to play audio on load and on user interaction for browser compatibility
+        function playBgMusic() {
+            var audio = document.getElementById('bg-music');
+            if (audio) {
+                audio.volume = 0.5;
+                audio.play().catch(() => {
+                    // Wait for user gesture
+                    document.body.addEventListener('click', function oncePlay() {
+                        audio.play();
+                        document.body.removeEventListener('click', oncePlay);
+                    });
+                });
+            }
+        }
+        window.addEventListener('load', playBgMusic);
+    </script>
+
     <!-- Floating particles -->
     <div class="particles" id="particles"></div>
 
